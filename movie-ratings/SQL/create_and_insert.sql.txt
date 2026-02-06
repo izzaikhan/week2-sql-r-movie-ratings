@@ -1,0 +1,50 @@
+DROP TABLE IF EXISTS ratings;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS movies;
+
+CREATE TABLE users (
+  user_id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE movies (
+  movie_id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE ratings (
+  user_id INT NOT NULL REFERENCES users(user_id),
+  movie_id INT NOT NULL REFERENCES movies(movie_id),
+  rating INT CHECK (rating BETWEEN 1 AND 5),
+  PRIMARY KEY (user_id, movie_id)
+);
+
+INSERT INTO users (name) VALUES
+('Izza'),
+('Araf'),
+('Iqrra'),
+('Sara'),
+('Ali');
+
+INSERT INTO movies (title) VALUES
+('Dune: Part Two'),
+('Barbie'),
+('Oppenheimer'),
+('Spider-Man: Across the Spider-Verse'),
+('The Holdovers'),
+('Anyone But You');
+
+INSERT INTO ratings (user_id, movie_id, rating)
+SELECT u.user_id, m.movie_id, x.rating
+FROM (VALUES
+  ('Izza','Dune: Part Two',5),
+  ('Izza','Barbie',4),
+  ('Izza','Oppenheimer',5),
+  ('Araf','Oppenheimer',4),
+  ('Araf','Spider-Man: Across the Spider-Verse',5),
+  ('Iqrra','Barbie',5),
+  ('Sara','The Holdovers',4),
+  ('Ali','Anyone But You',3)
+) AS x(name, title, rating)
+JOIN users u  ON u.name = x.name
+JOIN movies m ON m.title = x.title;
